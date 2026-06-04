@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeAlpha Task 1 - Credit Scoring Analysis</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(15, 23, 42, 0.92);
+      --card: rgba(30, 41, 59, 0.92);
+      --card-soft: rgba(51, 65, 85, 0.55);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --accent-3: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 24px 72px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.12), transparent 30%),
+        linear-gradient(180deg, #050b16 0%, var(--bg) 100%);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 20px 56px;
+    }
+
+    .hero,
+    .section,
+    .card,
+    .table-wrap {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero {
+      border-radius: 24px;
+      padding: 34px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -120px -120px auto;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow span {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.7);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(30px, 4.5vw, 52px);
+      line-height: 1.08;
+    }
+
+    .subtitle {
+      max-width: 850px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+
+    .stat .value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat .sub {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .section {
+      margin-top: 18px;
+      border-radius: 22px;
+      padding: 22px;
+    }
+
+    .section h2 {
+      margin: 0 0 14px;
+      font-size: 24px;
+    }
+
+    .section p {
+      margin: 0;
+    }
+
+    .card {
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .card .muted {
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      margin-top: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .pill.good {
+      color: var(--accent);
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+
+    .pill.info {
+      color: var(--accent-2);
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.28);
+    }
+
+    .pill.warn {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.28);
+    }
+
+    .table-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      font-size: 14px;
+      text-align: left;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .best {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .bar {
+      height: 10px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+
+    .bars {
+      display: grid;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .bar-row {
+      background: var(--card-soft);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .bar-row .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .bar-row .metric {
+      color: var(--muted);
+    }
+
+    .codeblock {
+      margin: 0;
+      padding: 16px;
+      border-radius: 16px;
+      background: #050b16;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      color: #d1fae5;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 14px;
+    }
+
+    .summary-box {
+      display: grid;
+      gap: 12px;
+    }
+
+    .takeaway {
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: rgba(34, 197, 94, 0.08);
+      border-radius: 0 14px 14px 0;
+      color: #dbeafe;
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      color: #f8fafc;
+    }
+
+    @media (max-width: 640px) {
+      .hero,
+      .section {
+        padding: 18px;
+      }
+
+      table,
+      thead,
+      tbody,
+      th,
+      td,
+      tr {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="eyebrow"><span></span> CodeAlpha Task 1 Analysis</div>
+      <h1>Credit Scoring Model Results</h1>
+      <p class="subtitle">
+        The task predicts whether an applicant is creditworthy using financial and demographic features.
+        I analyzed the dataset, compared three classification models, and selected the best performer for the final output.
+      </p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Best Model</div>
+          <div class="value">Random Forest</div>
+          <div class="sub">Selected by highest ROC-AUC</div>
+        </div>
+        <div class="stat">
+          <div class="label">Test Accuracy</div>
+          <div class="value">0.72</div>
+          <div class="sub">Best overall classification score</div>
+        </div>
+        <div class="stat">
+          <div class="label">Dataset Size</div>
+          <div class="value">1000 rows</div>
+          <div class="sub">21 columns including target</div>
+        </div>
+        <div class="stat">
+          <div class="label">Class Balance</div>
+          <div class="value">70 / 30</div>
+          <div class="sub">Good vs bad credit history</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Dataset Analysis</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Data Quality</h3>
+            <p class="muted">The local CSV copy at <code>data/credit_g.csv</code> contains <strong>0 missing values</strong>, which makes preprocessing simpler and more reliable.</p>
+          <span class="pill good">Clean dataset</span>
+        </div>
+        <div class="card">
+          <h3>Target Distribution</h3>
+          <p class="muted">There are <strong>700 good</strong> cases and <strong>300 bad</strong> cases, so the dataset is moderately imbalanced.</p>
+          <span class="pill warn">Class imbalance present</span>
+        </div>
+        <div class="card">
+          <h3>Feature Engineering</h3>
+          <p class="muted">Added ratio features and age bands to make the financial signal easier for the model to learn.</p>
+          <span class="pill info">Feature engineering added</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Model Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-score</th>
+              <th>ROC-AUC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Logistic Regression</td>
+              <td>0.6750</td>
+              <td>0.8378</td>
+              <td>0.6643</td>
+              <td>0.7410</td>
+              <td>0.7648</td>
+            </tr>
+            <tr>
+              <td>Decision Tree</td>
+              <td>0.6050</td>
+              <td>0.7748</td>
+              <td>0.6143</td>
+              <td>0.6853</td>
+              <td>0.6565</td>
+            </tr>
+            <tr>
+              <td class="best">Random Forest</td>
+              <td class="best">0.7200</td>
+              <td class="best">0.8043</td>
+              <td class="best">0.7929</td>
+              <td class="best">0.7986</td>
+              <td class="best">0.7871</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bars">
+        <div class="bar-row">
+          <div class="top">
+            <strong>Random Forest</strong>
+            <span class="metric">Best balance of precision and recall</span>
+          </div>
+          <div class="bar"><span style="width: 78.71%"></span></div>
+        </div>
+        <div class="bar-row">
+          <div class="top">
+            <strong>Logistic Regression</strong>
+            <span class="metric">Good precision, lower recall</span>
+          </div>
+          <div class="bar"><span style="width: 76.48%"></span></div>
+        </div>
+        <div class="bar-row">
+          <div class="top">
+            <strong>Decision Tree</strong>
+            <span class="metric">Simpler but weaker generalization</span>
+          </div>
+          <div class="bar"><span style="width: 65.65%"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Interpretation</h2>
+      <div class="summary-box">
+        <div class="takeaway">
+          <strong>Why Random Forest won:</strong> It gave the highest ROC-AUC, accuracy, F1-score, and a strong recall score, so it balances false positives and false negatives better than the other models.
+        </div>
+        <div class="takeaway" style="border-left-color: var(--accent-2); background: rgba(56, 189, 248, 0.08);">
+          <strong>What the numbers mean:</strong> Logistic Regression is more conservative, while the Decision Tree underperforms. Random Forest is the most reliable overall choice for the task.
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>What You Submit</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Dashboard Output</h3>
+          <p class="muted">This HTML dashboard shows the task result, dataset summary, model comparison, and sample prediction.</p>
+          <span class="pill info">File: <code>results.html</code></span>
+        </div>
+        <div class="card">
+          <h3>Report File</h3>
+          <p class="muted">Use the report file for your written submission or GitHub README section.</p>
+          <span class="pill warn">File: <code>TASK1_REPORT.md</code></span>
+        </div>
+        <div class="card">
+          <h3>Model Artifacts</h3>
+          <p class="muted">The trained model and metrics are saved for evaluation and later prediction.</p>
+          <span class="pill good">Files: <code>artifacts/</code></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section grid">
+      <div class="card">
+        <h3>Sample Prediction</h3>
+        <pre class="codeblock">{
+  "prediction": "creditworthy",
+  "probability": 0.5567
+}</pre>
+      </div>
+      <div class="card">
+        <h3>Output Files</h3>
+        <p class="muted">
+          <code>data/credit_g.csv</code><br />
+          <code>artifacts/credit_scoring_model.joblib</code><br />
+          <code>artifacts/metrics.json</code>
+        </p>
+      </div>
+      <div class="card">
+        <h3>Submission Summary</h3>
+        <p class="muted">
+          This is a complete credit scoring pipeline with data analysis, preprocessing, feature engineering, model comparison, evaluation, and saved predictions.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer">
+      Open this file in Chrome to review the polished web output for CodeAlpha Task 1.
+    </div>
+  </div>
+</body>
+</html>

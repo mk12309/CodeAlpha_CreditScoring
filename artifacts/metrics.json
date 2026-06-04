@@ -1,0 +1,57 @@
+{
+  "dataset_source": "local_credit_g_csv",
+  "selected_model": "random_forest",
+  "results": {
+    "logistic_regression": {
+      "accuracy": 0.675,
+      "precision": 0.8378378378378378,
+      "recall": 0.6642857142857143,
+      "f1_score": 0.7410358565737052,
+      "roc_auc": 0.7647619047619048,
+      "confusion_matrix": [
+        [
+          42,
+          18
+        ],
+        [
+          47,
+          93
+        ]
+      ]
+    },
+    "decision_tree": {
+      "accuracy": 0.605,
+      "precision": 0.7747747747747747,
+      "recall": 0.6142857142857143,
+      "f1_score": 0.6852589641434262,
+      "roc_auc": 0.6565476190476192,
+      "confusion_matrix": [
+        [
+          35,
+          25
+        ],
+        [
+          54,
+          86
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.72,
+      "precision": 0.8043478260869565,
+      "recall": 0.7928571428571428,
+      "f1_score": 0.7985611510791367,
+      "roc_auc": 0.7870833333333332,
+      "confusion_matrix": [
+        [
+          33,
+          27
+        ],
+        [
+          29,
+          111
+        ]
+      ]
+    }
+  }
+}
