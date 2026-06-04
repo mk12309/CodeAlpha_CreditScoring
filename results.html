@@ -339,23 +339,23 @@
       <div class="stats">
         <div class="stat">
           <div class="label">Best Model</div>
-          <div class="value">Random Forest</div>
+          <div class="value">Logistic Regression</div>
           <div class="sub">Selected by highest ROC-AUC</div>
         </div>
         <div class="stat">
           <div class="label">Test Accuracy</div>
-          <div class="value">0.72</div>
+          <div class="value">0.90</div>
           <div class="sub">Best overall classification score</div>
         </div>
         <div class="stat">
           <div class="label">Dataset Size</div>
           <div class="value">1000 rows</div>
-          <div class="sub">21 columns including target</div>
+          <div class="sub">9 columns including target</div>
         </div>
         <div class="stat">
           <div class="label">Class Balance</div>
-          <div class="value">70 / 30</div>
-          <div class="sub">Good vs bad credit history</div>
+          <div class="value">535 / 465</div>
+          <div class="sub">Creditworthy vs not creditworthy</div>
         </div>
       </div>
     </div>
@@ -365,17 +365,17 @@
       <div class="grid">
         <div class="card">
           <h3>Data Quality</h3>
-            <p class="muted">The local CSV copy at <code>data/credit_g.csv</code> contains <strong>0 missing values</strong>, which makes preprocessing simpler and more reliable.</p>
-          <span class="pill good">Clean dataset</span>
+            <p class="muted">The local CSV copy at <code>data/financial_credit.csv</code> contains <strong>0 missing values</strong>, which makes preprocessing simpler and more reliable.</p>
+            <span class="pill good">Clean dataset</span>
         </div>
         <div class="card">
           <h3>Target Distribution</h3>
-          <p class="muted">There are <strong>700 good</strong> cases and <strong>300 bad</strong> cases, so the dataset is moderately imbalanced.</p>
-          <span class="pill warn">Class imbalance present</span>
+          <p class="muted">There are <strong>535 creditworthy</strong> cases and <strong>465 not creditworthy</strong> cases, so the dataset is fairly balanced.</p>
+          <span class="pill warn">Nearly balanced dataset</span>
         </div>
         <div class="card">
           <h3>Feature Engineering</h3>
-          <p class="muted">Added ratio features and age bands to make the financial signal easier for the model to learn.</p>
+          <p class="muted">Added ratio features, payment consistency, payment history score, and age bands to make the financial signal easier for the model to learn.</p>
           <span class="pill info">Feature engineering added</span>
         </div>
       </div>
@@ -398,27 +398,27 @@
           <tbody>
             <tr>
               <td>Logistic Regression</td>
-              <td>0.6750</td>
-              <td>0.8378</td>
-              <td>0.6643</td>
-              <td>0.7410</td>
-              <td>0.7648</td>
+              <td>0.9000</td>
+              <td>0.9065</td>
+              <td>0.9065</td>
+              <td>0.9065</td>
+              <td>0.9695</td>
             </tr>
             <tr>
               <td>Decision Tree</td>
-              <td>0.6050</td>
-              <td>0.7748</td>
-              <td>0.6143</td>
-              <td>0.6853</td>
-              <td>0.6565</td>
+              <td>0.7950</td>
+              <td>0.8056</td>
+              <td>0.8131</td>
+              <td>0.8093</td>
+              <td>0.8275</td>
             </tr>
             <tr>
               <td class="best">Random Forest</td>
-              <td class="best">0.7200</td>
-              <td class="best">0.8043</td>
-              <td class="best">0.7929</td>
-              <td class="best">0.7986</td>
-              <td class="best">0.7871</td>
+              <td class="best">0.8750</td>
+              <td class="best">0.8796</td>
+              <td class="best">0.8879</td>
+              <td class="best">0.8837</td>
+              <td class="best">0.9513</td>
             </tr>
           </tbody>
         </table>
@@ -426,24 +426,24 @@
       <div class="bars">
         <div class="bar-row">
           <div class="top">
-            <strong>Random Forest</strong>
-            <span class="metric">Best balance of precision and recall</span>
+            <strong>Logistic Regression</strong>
+            <span class="metric">Highest ROC-AUC and best selection</span>
           </div>
-          <div class="bar"><span style="width: 78.71%"></span></div>
+          <div class="bar"><span style="width: 96.95%"></span></div>
         </div>
         <div class="bar-row">
           <div class="top">
-            <strong>Logistic Regression</strong>
-            <span class="metric">Good precision, lower recall</span>
+            <strong>Random Forest</strong>
+            <span class="metric">Strong overall performance</span>
           </div>
-          <div class="bar"><span style="width: 76.48%"></span></div>
+          <div class="bar"><span style="width: 95.13%"></span></div>
         </div>
         <div class="bar-row">
           <div class="top">
             <strong>Decision Tree</strong>
             <span class="metric">Simpler but weaker generalization</span>
           </div>
-          <div class="bar"><span style="width: 65.65%"></span></div>
+          <div class="bar"><span style="width: 82.75%"></span></div>
         </div>
       </div>
     </div>
@@ -452,10 +452,10 @@
       <h2>Interpretation</h2>
       <div class="summary-box">
         <div class="takeaway">
-          <strong>Why Random Forest won:</strong> It gave the highest ROC-AUC, accuracy, F1-score, and a strong recall score, so it balances false positives and false negatives better than the other models.
+          <strong>Why Logistic Regression won:</strong> It gave the highest ROC-AUC and the strongest test-set classification metrics, so it was selected as the final model.
         </div>
         <div class="takeaway" style="border-left-color: var(--accent-2); background: rgba(56, 189, 248, 0.08);">
-          <strong>What the numbers mean:</strong> Logistic Regression is more conservative, while the Decision Tree underperforms. Random Forest is the most reliable overall choice for the task.
+          <strong>What the numbers mean:</strong> The new financial dataset is learnable and the models perform well, with Logistic Regression giving the cleanest separation and Random Forest close behind.
         </div>
       </div>
     </div>
@@ -484,19 +484,19 @@
     <div class="section grid">
       <div class="card">
         <h3>Sample Prediction</h3>
-        <pre class="codeblock">{
+<pre class="codeblock">{
   "prediction": "creditworthy",
-  "probability": 0.5567
+  "probability": 0.9991
 }</pre>
       </div>
-      <div class="card">
-        <h3>Output Files</h3>
-        <p class="muted">
-          <code>data/credit_g.csv</code><br />
+        <div class="card">
+          <h3>Output Files</h3>
+          <p class="muted">
+          <code>data/financial_credit.csv</code><br />
           <code>artifacts/credit_scoring_model.joblib</code><br />
           <code>artifacts/metrics.json</code>
-        </p>
-      </div>
+          </p>
+        </div>
       <div class="card">
         <h3>Submission Summary</h3>
         <p class="muted">

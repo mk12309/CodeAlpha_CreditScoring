@@ -1,11 +1,19 @@
 # CodeAlpha - Credit Scoring Model
 
-This project predicts whether a customer is likely to be creditworthy using a machine learning classification pipeline.
+This project predicts whether a customer is likely to be creditworthy using a machine learning classification pipeline built around the task-specific financial fields.
 
 ## What this project does
 
-- Loads a real credit scoring dataset from OpenML (`credit-g`)
-- Keeps a local copy at `data/credit_g.csv`
+- Uses a local financial dataset at `data/financial_credit.csv`
+- The dataset contains:
+  - income
+  - debt
+  - payment_history
+  - missed_payments
+  - loan_amount
+  - age
+  - employment_years
+  - savings
 - Adds a few simple engineered features
 - Trains and compares three models:
   - Logistic Regression
@@ -19,8 +27,7 @@ This project predicts whether a customer is likely to be creditworthy using a ma
   - ROC-AUC
 - Saves the trained pipeline for later predictions
 
-If the local CSV is not available, the project falls back to OpenML.
-If the download is not available, the project automatically falls back to a synthetic demo dataset so the code still runs.
+If the local CSV is missing, the project regenerates the same dataset so the code still runs.
 
 ## Folder structure
 
@@ -31,7 +38,7 @@ codealpha_credit_scoring/
   results.html
   requirements.txt
   data/
-    credit_g.csv
+    financial_credit.csv
   examples/
     sample_application.json
   src/
@@ -67,7 +74,7 @@ python -m src.train
 This will:
 
 - load the local dataset if it exists
-- otherwise download the dataset
+- otherwise regenerate the same dataset
 - clean and engineer features
 - train three models
 - print evaluation metrics
@@ -96,8 +103,8 @@ CodeAlpha_CreditScoring
 ## What to say in your video
 
 1. Problem statement: predict creditworthiness
-2. Dataset used: OpenML credit-g dataset and local CSV copy
-3. Feature engineering: ratios and age bands
+2. Dataset used: local financial credit dataset with income, debt, and payment history
+3. Feature engineering: ratios, payment history score, and age bands
 4. Models used: Logistic Regression, Decision Tree, and Random Forest
 5. Metrics: Accuracy, Precision, Recall, F1, ROC-AUC
 6. Final output: dashboard plus saved model and example prediction

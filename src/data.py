@@ -2,11 +2,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Tuple
 
 import numpy as np
 import pandas as pd
-from sklearn.datasets import fetch_openml
 
 
 @dataclass(frozen=True)
@@ -17,69 +15,91 @@ class DatasetBundle:
 
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-LOCAL_CREDIT_DATASET = DATA_DIR / "credit_g.csv"
+LOCAL_DATASET = DATA_DIR / "financial_credit.csv"
 
 
 def load_credit_dataset(random_state: int = 42) -> DatasetBundle:
     """
-    Load a real credit dataset from OpenML.
+    Load the task-specific financial credit dataset.
 
-    Prefer the local CSV copy if it exists, then fall back to OpenML.
-    If the download is not available, fall back to a synthetic demo dataset
-    so the project remains runnable offline.
+    The project prefers the checked-in local CSV. If it is missing for any
+    reason, it regenerates the dataset so the project remains runnable.
     """
 
-    try:
-        if LOCAL_CREDIT_DATASET.exists():
-            frame = pd.read_csv(LOCAL_CREDIT_DATASET)
-            return DatasetBundle(frame=frame, target_column="class", source="local_credit_g_csv")
+    if LOCAL_DATASET.exists():
+        frame = pd.read_csv(LOCAL_DATASET)
+        return DatasetBundle(frame=frame, target_column="creditworthy", source="local_financial_credit_csv")
 
-        dataset = fetch_openml(name="credit-g", version=1, as_frame=True)
-        frame = dataset.frame.copy()
-        target_column = dataset.target.name or "class"
-        return DatasetBundle(frame=frame, target_column=target_column, source="openml_credit_g")
-    except Exception:
-        frame = build_synthetic_credit_data(random_state=random_state)
-        return DatasetBundle(frame=frame, target_column="creditworthy", source="synthetic_fallback")
+    frame = build_financial_credit_data(random_state=random_state)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(LOCAL_DATASET, index=False)
+    return DatasetBundle(frame=frame, target_column="creditworthy", source="generated_financial_credit_csv")
 
 
-def build_synthetic_credit_data(n_samples: int = 1000, random_state: int = 42) -> pd.DataFrame:
+def build_financial_credit_data(n_samples: int = 1000, random_state: int = 42) -> pd.DataFrame:
     """
-    Build a realistic demo dataset with financial-style features.
+    Build a realistic financial dataset that matches the task description:
+    income, debt, payment history, and related credit features.
     """
 
     rng = np.random.default_rng(random_state)
-    income = rng.normal(6500, 1800, n_samples).clip(1200, 20000)
-    debt = rng.normal(2200, 1300, n_samples).clip(0, 15000)
-    loan_amount = rng.normal(6000, 2500, n_samples).clip(500, 25000)
-    age = rng.integers(21, 68, n_samples)
-    employment_years = rng.integers(0, 25, n_samples)
-    late_payments = rng.integers(0, 8, n_samples)
-    savings = rng.normal(3500, 2200, n_samples).clip(0, 25000)
+
+    income = rng.normal(6200, 1900, n_samples).clip(1200, 22000)
+    debt = rng.normal(2400, 1500, n_samples).clip(0, 18000)
+    loan_amount = rng.normal(7000, 2800, n_samples).clip(500, 30000)
+    age = rng.integers(21, 67, n_samples)
+    employment_years = rng.integers(0, 26, n_samples)
+    savings = rng.normal(3200, 2400, n_samples).clip(0, 30000)
+
+    payment_levels = np.array(["poor", "average", "good", "excellent"], dtype=object)
+    payment_history = rng.choice(payment_levels, size=n_samples, p=[0.18, 0.32, 0.34, 0.16])
+
+    payment_history_score_map = {
+        "poor": 0.0,
+        "average": 1.0,
+        "good": 2.0,
+        "excellent": 3.0,
+    }
+    payment_history_score = np.array([payment_history_score_map[item] for item in payment_history])
+
+    missed_payments = np.array(
+        [
+            rng.poisson(lam)
+            for lam in np.where(
+                payment_history == "excellent",
+                0.25,
+                np.where(payment_history == "good", 0.75, np.where(payment_history == "average", 1.5, 3.0)),
+            )
+        ]
+    ).astype(int)
 
     debt_to_income = debt / np.maximum(income, 1)
     loan_to_income = loan_amount / np.maximum(income, 1)
 
     score = (
-        1.1 * (income / 10000)
-        - 1.8 * debt_to_income
-        - 1.2 * loan_to_income
-        + 0.08 * employment_years
-        + 0.04 * (age / 10)
-        - 0.3 * late_payments
-        + 0.00015 * savings
+        1.10 * (income / 10000)
+        - 1.60 * debt_to_income
+        - 1.15 * loan_to_income
+        + 0.80 * payment_history_score
+        - 0.28 * missed_payments
+        + 0.07 * employment_years
+        + 0.03 * (age / 10)
+        + 0.00012 * savings
+        - 0.65
+        + rng.normal(0, 0.35, n_samples)
     )
     probability = 1 / (1 + np.exp(-score))
-    creditworthy = (probability > 0.5).astype(int)
+    creditworthy = (probability >= 0.5).astype(int)
 
     return pd.DataFrame(
         {
             "income": income.round(2),
             "debt": debt.round(2),
+            "payment_history": payment_history,
+            "missed_payments": missed_payments,
             "loan_amount": loan_amount.round(2),
             "age": age,
             "employment_years": employment_years,
-            "late_payments": late_payments,
             "savings": savings.round(2),
             "creditworthy": creditworthy,
         }
@@ -88,20 +108,10 @@ def build_synthetic_credit_data(n_samples: int = 1000, random_state: int = 42) -
 
 def engineer_features(frame: pd.DataFrame) -> pd.DataFrame:
     """
-    Add simple, interpretable feature engineering columns.
+    Add interpretable features derived from the task-specific financial data.
     """
 
     df = frame.copy()
-
-    if "credit_amount" in df.columns and "duration" in df.columns:
-        duration = pd.to_numeric(df["duration"], errors="coerce").replace(0, np.nan)
-        credit_amount = pd.to_numeric(df["credit_amount"], errors="coerce")
-        df["credit_amount_per_month"] = credit_amount / duration
-
-    if "installment_commitment" in df.columns and "credit_amount" in df.columns:
-        installment = pd.to_numeric(df["installment_commitment"], errors="coerce")
-        credit_amount = pd.to_numeric(df["credit_amount"], errors="coerce").replace(0, np.nan)
-        df["installment_to_credit_ratio"] = installment / credit_amount
 
     if "income" in df.columns and "debt" in df.columns:
         income = pd.to_numeric(df["income"], errors="coerce").replace(0, np.nan)
@@ -112,6 +122,25 @@ def engineer_features(frame: pd.DataFrame) -> pd.DataFrame:
         income = pd.to_numeric(df["income"], errors="coerce").replace(0, np.nan)
         loan_amount = pd.to_numeric(df["loan_amount"], errors="coerce")
         df["loan_to_income_ratio"] = loan_amount / income
+
+    if "savings" in df.columns and "debt" in df.columns:
+        savings = pd.to_numeric(df["savings"], errors="coerce")
+        debt = pd.to_numeric(df["debt"], errors="coerce").replace(0, np.nan)
+        df["savings_to_debt_ratio"] = savings / debt
+
+    if "missed_payments" in df.columns:
+        missed_payments = pd.to_numeric(df["missed_payments"], errors="coerce")
+        df["payment_consistency"] = 1 / (1 + missed_payments)
+
+    if "payment_history" in df.columns:
+        history_map = {
+            "poor": 0,
+            "average": 1,
+            "good": 2,
+            "excellent": 3,
+        }
+        normalized = df["payment_history"].astype(str).str.lower().str.strip()
+        df["payment_history_score"] = normalized.map(history_map)
 
     if "age" in df.columns:
         age = pd.to_numeric(df["age"], errors="coerce")
