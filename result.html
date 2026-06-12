@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task 1: Credit Scoring Model Dashboard</title>
+  <meta name="description" content="An interactive visualization dashboard showing evaluation metrics and predictions for the Credit Scoring Model using Logistic Regression, Random Forests, and Decision Trees." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-light: rgba(56, 189, 248, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --success-light: rgba(16, 185, 129, 0.15);
+      --danger: #ef4444;
+      --danger-light: rgba(239, 68, 68, 0.15);
+      --border-radius: 16px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      justify-content: center;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1200px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Top branding / Image match header */
+    .task-banner {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px dashed rgba(56, 189, 248, 0.2);
+      border-radius: var(--border-radius);
+      padding: 24px;
+      backdrop-filter: blur(10px);
+    }
+
+    .task-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .green-square {
+      width: 20px;
+      height: 20px;
+      background: #22c55e;
+      border-radius: 4px;
+    }
+
+    .task-banner h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+    }
+
+    .task-banner p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .task-banner strong {
+      color: var(--text-main);
+    }
+
+    .task-banner ul {
+      list-style-type: none;
+      margin-left: 4px;
+      margin-top: 8px;
+    }
+
+    .task-banner li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .task-banner li::before {
+      content: "•";
+      color: var(--primary);
+      position: absolute;
+      left: 6px;
+      font-weight: bold;
+    }
+
+    /* Dashboard Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.2);
+      box-shadow: 0 12px 35px -8px rgba(0,0,0,0.4);
+    }
+
+    .card-header {
+      padding: 18px 24px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-body {
+      padding: 24px;
+      flex-grow: 1;
+    }
+
+    /* Model Selection Controls */
+    .model-selector {
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.4);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .model-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .model-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .model-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    /* Info Lists */
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .info-list li {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-list li span.label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .info-list li span.value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(15, 23, 42, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--primary);
+      padding: 14px 16px;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 14px 16px;
+      color: var(--text-main);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge.success {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge.danger {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      transition: var(--transition);
+    }
+
+    .metric-card:hover {
+      border-color: rgba(56, 189, 248, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .metric-card.highlight {
+      border-color: rgba(16, 185, 129, 0.3);
+      background: rgba(16, 185, 129, 0.04);
+    }
+
+    .metric-card.highlight .value {
+      color: var(--success);
+    }
+
+    .metric-card .title {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 500;
+    }
+
+    .metric-card .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* Charts Section */
+    .charts-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 650px) {
+      .charts-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-box {
+      background: rgba(15, 23, 42, 0.3);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chart-box-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Confusion Matrix SVG Grid style */
+    .matrix-display {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      grid-template-rows: auto 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      max-width: 220px;
+    }
+
+    .matrix-header {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .matrix-y-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .matrix-cell {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .matrix-cell .cell-value {
+      font-size: 1.25rem;
+    }
+
+    .matrix-cell .cell-label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      margin-top: 4px;
+      opacity: 0.8;
+    }
+
+    .cell-tp { background: #075985; color: #fff; } /* Dark Blue */
+    .cell-tn { background: #0369a1; color: #fff; } /* Light Blue */
+    .cell-fp { background: rgba(30, 41, 59, 0.6); color: var(--text-muted); }
+    .cell-fn { background: rgba(30, 41, 59, 0.6); color: var(--text-muted); }
+
+    /* SVG ROC Chart */
+    .roc-svg-container {
+      position: relative;
+      width: 200px;
+      height: 150px;
+    }
+
+    .roc-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Footer branding */
+    .footer {
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .footer-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    
+    <!-- Top banner matching requirements from image -->
+    <header class="task-banner">
+      <div class="task-title-row">
+        <div class="green-square"></div>
+        <h1>TASK 1: Credit Scoring Model</h1>
+      </div>
+      <p><strong>Objective:</strong> Predict an individual's creditworthiness using past financial data.</p>
+      <p><strong>Approach:</strong> Use classification algorithms like Logistic Regression, Decision Trees, or Random Forest.</p>
+      <p><strong>Key Features:</strong></p>
+      <ul>
+        <li>Feature engineering from financial history.</li>
+        <li>Model accuracy assessment using metrics like Precision, Recall, F1-Score, ROC-AUC.</li>
+        <li>Dataset includes attributes like: income, debt, payment history, missed payments, loan amount, age, employment years, and savings.</li>
+      </ul>
+    </header>
+
+    <!-- Main Grid: Dataset Info (Left) and Evaluation Metrics (Right) -->
+    <main class="dashboard-grid">
+      
+      <!-- Left Column: Dataset Details and Sample Input -->
+      <section style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Dataset Summary Card -->
+        <div class="card">
+          <div class="card-header">Dataset Overview</div>
+          <div class="card-body">
+            <ul class="info-list">
+              <li>
+                <span class="label">Primary Dataset File</span>
+                <span class="value">financial_credit.csv</span>
+              </li>
+              <li>
+                <span class="label">Total Records</span>
+                <span class="value">1,000 customers</span>
+              </li>
+              <li>
+                <span class="label">Input Features</span>
+                <span class="value">8 Base + 6 Engineered features</span>
+              </li>
+              <li>
+                <span class="label">Target Variable</span>
+                <span class="value">creditworthy (Good Credit = 1 / Bad Credit = 0)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Input Data Sample Card -->
+        <div class="card">
+          <div class="card-header">Input Dataset Sample</div>
+          <div class="card-body" style="padding: 0;">
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Income ($)</th>
+                    <th>Debt ($)</th>
+                    <th>History</th>
+                    <th>Missed</th>
+                    <th>Loan ($)</th>
+                    <th>Age</th>
+                    <th>Savings ($)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>6,778.96</td>
+                    <td>2,311.08</td>
+                    <td>Good</td>
+                    <td>1</td>
+                    <td>5,734.54</td>
+                    <td>45</td>
+                    <td>2,590.79</td>
+                  </tr>
+                  <tr>
+                    <td>4,224.03</td>
+                    <td>1,306.07</td>
+                    <td>Excellent</td>
+                    <td>0</td>
+                    <td>5,135.54</td>
+                    <td>65</td>
+                    <td>4,986.40</td>
+                  </tr>
+                  <tr>
+                    <td>7,625.86</td>
+                    <td>1,778.29</td>
+                    <td>Good</td>
+                    <td>0</td>
+                    <td>8,215.23</td>
+                    <td>24</td>
+                    <td>5,060.55</td>
+                  </tr>
+                  <tr>
+                    <td>7,987.07</td>
+                    <td>3,350.87</td>
+                    <td>Average</td>
+                    <td>5</td>
+                    <td>7,705.19</td>
+                    <td>58</td>
+                    <td>3,985.79</td>
+                  </tr>
+                  <tr>
+                    <td>2,493.03</td>
+                    <td>2,404.49</td>
+                    <td>Poor</td>
+                    <td>2</td>
+                    <td>3,066.58</td>
+                    <td>45</td>
+                    <td>2,586.46</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Column: Model Performance Dashboard -->
+      <section style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- Interactive Model Results -->
+        <div class="card">
+          <header class="card-header">
+            <span>Model Performance Summary</span>
+            <div class="model-selector" role="tablist">
+              <button class="model-btn active" id="btn-lr" onclick="selectModel('logistic_regression')" role="tab" aria-selected="true">Logistic Regression</button>
+              <button class="model-btn" id="btn-rf" onclick="selectModel('random_forest')" role="tab" aria-selected="false">Random Forest</button>
+              <button class="model-btn" id="btn-dt" onclick="selectModel('decision_tree')" role="tab" aria-selected="false">Decision Tree</button>
+            </div>
+          </header>
+          <div class="card-body">
+            
+            <!-- Metrics Row -->
+            <div class="metrics-grid">
+              <div class="metric-card highlight">
+                <div class="title">Accuracy</div>
+                <div class="value" id="metric-accuracy">90.00%</div>
+              </div>
+              <div class="metric-card">
+                <div class="title">Precision</div>
+                <div class="value" id="metric-precision">0.9065</div>
+              </div>
+              <div class="metric-card">
+                <div class="title">Recall</div>
+                <div class="value" id="metric-recall">0.9065</div>
+              </div>
+              <div class="metric-card">
+                <div class="title">F1-Score</div>
+                <div class="value" id="metric-f1">0.9065</div>
+              </div>
+              <div class="metric-card">
+                <div class="title">ROC-AUC</div>
+                <div class="value" id="metric-auc">0.9695</div>
+              </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-container">
+              
+              <!-- Confusion Matrix Box -->
+              <div class="chart-box">
+                <div class="chart-box-title">Confusion Matrix (Test Data)</div>
+                <div class="matrix-display">
+                  <div></div>
+                  <div class="matrix-header">Pred: Bad</div>
+                  <div class="matrix-header">Pred: Good</div>
+                  
+                  <div class="matrix-y-label">Actual</div>
+                  <div class="matrix-cell cell-tn" id="cm-tn">
+                    <span class="cell-value">83</span>
+                    <span class="cell-label">True Neg</span>
+                  </div>
+                  <div class="matrix-cell cell-fp" id="cm-fp">
+                    <span class="cell-value">10</span>
+                    <span class="cell-label">False Pos</span>
+                  </div>
+                  
+                  <div></div>
+                  <div class="matrix-cell cell-fn" id="cm-fn">
+                    <span class="cell-value">10</span>
+                    <span class="cell-label">False Neg</span>
+                  </div>
+                  <div class="matrix-cell cell-tp" id="cm-tp">
+                    <span class="cell-value">97</span>
+                    <span class="cell-label">True Pos</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ROC Curve Box -->
+              <div class="chart-box">
+                <div class="chart-box-title">ROC Curve (Test Split)</div>
+                <div class="roc-svg-container">
+                  <svg class="roc-svg" viewBox="0 0 200 150">
+                    <!-- Grid Lines -->
+                    <line x1="0" y1="30" x2="200" y2="30" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                    <line x1="0" y1="60" x2="200" y2="60" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                    <line x1="0" y1="90" x2="200" y2="90" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                    <line x1="0" y1="120" x2="200" y2="120" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                    
+                    <!-- Axes -->
+                    <line x1="0" y1="0" x2="0" y2="150" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                    <line x1="0" y1="150" x2="200" y2="150" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+                    
+                    <!-- Random Guess Diagonal -->
+                    <line x1="0" y1="150" x2="200" y2="0" stroke="rgba(239,68,68,0.4)" stroke-dasharray="3,3" stroke-width="1.5" />
+                    
+                    <!-- Interactive ROC Curve Path -->
+                    <path id="roc-path" d="M 0 150 Q 5 10 200 0" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" />
+                    
+                    <!-- AUC Label -->
+                    <text id="auc-svg-label" x="115" y="110" fill="var(--primary)" font-size="11" font-weight="700">AUC = 0.97</text>
+                  </svg>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); width: 100%; max-width: 200px; margin-top: 4px;">
+                  <span>FPR: 0.0</span>
+                  <span>1.0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); width: 100%; max-width: 200px; height: 0;">
+                  <span style="transform: rotate(-90deg) translate(-80px, -15px); transform-origin: left top;">TPR: 1.0</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Bottom Section: Customer Predictions -->
+    <section class="card">
+      <div class="card-header">Representative Predictions & Probabilities (First 10 Customers)</div>
+      <div class="table-container" style="margin: 0; border: none; border-radius: 0;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Income ($)</th>
+              <th>Debt ($)</th>
+              <th>Payment History</th>
+              <th>Missed Payments</th>
+              <th>Loan Amt ($)</th>
+              <th>Age</th>
+              <th>Savings ($)</th>
+              <th>Ground Truth</th>
+              <th>Model Decision</th>
+              <th>Confidence Level</th>
+            </tr>
+          </thead>
+          <tbody id="predictions-tbody">
+            <!-- Dynamically populated predictions -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer Banner -->
+    <footer class="footer" id="footer-banner">
+      <div class="footer-dot"></div>
+      <span>Deploying Classifier: Logistic Regression (Best Performing Model)</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // Embedded real evaluation results
+    const modelData = {
+      logistic_regression: {
+        name: "Logistic Regression Classifier (Selected Best)",
+        accuracy: "90.00%",
+        precision: "0.9065",
+        recall: "0.9065",
+        f1_score: "0.9065",
+        roc_auc: "0.9695",
+        matrix: { tn: 83, fp: 10, fn: 10, tp: 97 },
+        roc_path: "M 0 150 Q 5 10 200 0",
+        auc_label: "AUC = 0.97",
+        predictions: [
+          { id: 1, income: 6778.96, debt: 2311.08, hist: "Good", missed: 1, loan: 5734.54, age: 45, savings: 2590.79, truth: 1, pred: 1, prob: "99.98%" },
+          { id: 2, income: 4224.03, debt: 1306.07, hist: "Excellent", missed: 0, loan: 5135.54, age: 65, savings: 4986.40, truth: 1, pred: 1, prob: "97.51%" },
+          { id: 3, income: 7625.86, debt: 1778.29, hist: "Good", missed: 0, loan: 8215.23, age: 24, savings: 5060.55, truth: 1, pred: 1, prob: "99.57%" },
+          { id: 4, income: 7987.07, debt: 3350.87, hist: "Average", missed: 5, loan: 7705.19, age: 58, savings: 3985.79, truth: 0, pred: 0, prob: "0.30%" },
+          { id: 5, income: 2493.03, debt: 2404.49, hist: "Poor", missed: 2, loan: 3066.58, age: 45, savings: 2586.46, truth: 0, pred: 0, prob: "0.10%" },
+          { id: 6, income: 3725.86, debt: 2910.31, hist: "Good", missed: 0, loan: 10143.50, age: 54, savings: 2341.93, truth: 0, pred: 0, prob: "0.08%" },
+          { id: 7, income: 6442.90, debt: 3405.12, hist: "Good", missed: 0, loan: 6736.26, age: 25, savings: 0.00, truth: 1, pred: 1, prob: "54.33%" },
+          { id: 8, income: 5599.14, debt: 1837.74, hist: "Average", missed: 3, loan: 3889.39, age: 60, savings: 1265.80, truth: 0, pred: 0, prob: "3.46%" },
+          { id: 9, income: 6168.08, debt: 3534.37, hist: "Poor", missed: 2, loan: 10328.60, age: 21, savings: 1707.18, truth: 0, pred: 0, prob: "0.04%" },
+          { id: 10, income: 4579.22, debt: 2968.26, hist: "Average", missed: 0, loan: 8751.89, age: 62, savings: 502.47, truth: 0, pred: 0, prob: "0.05%" }
+        ]
+      },
+      random_forest: {
+        name: "Random Forest Classifier",
+        accuracy: "87.50%",
+        precision: "0.8796",
+        recall: "0.8879",
+        f1_score: "0.8837",
+        roc_auc: "0.9513",
+        matrix: { tn: 80, fp: 13, fn: 12, tp: 95 },
+        roc_path: "M 0 150 Q 15 20 200 0",
+        auc_label: "AUC = 0.95",
+        predictions: [
+          { id: 1, income: 6778.96, debt: 2311.08, hist: "Good", missed: 1, loan: 5734.54, age: 45, savings: 2590.79, truth: 1, pred: 1, prob: "94.67%" },
+          { id: 2, income: 4224.03, debt: 1306.07, hist: "Excellent", missed: 0, loan: 5135.54, age: 65, savings: 4986.40, truth: 1, pred: 1, prob: "89.33%" },
+          { id: 3, income: 7625.86, debt: 1778.29, hist: "Good", missed: 0, loan: 8215.23, age: 24, savings: 5060.55, truth: 1, pred: 1, prob: "93.00%" },
+          { id: 4, income: 7987.07, debt: 3350.87, hist: "Average", missed: 5, loan: 7705.19, age: 58, savings: 3985.79, truth: 0, pred: 0, prob: "8.67%" },
+          { id: 5, income: 2493.03, debt: 2404.49, hist: "Poor", missed: 2, loan: 3066.58, age: 45, savings: 2586.46, truth: 0, pred: 0, prob: "4.33%" },
+          { id: 6, income: 3725.86, debt: 2910.31, hist: "Good", missed: 0, loan: 10143.50, age: 54, savings: 2341.93, truth: 0, pred: 0, prob: "16.00%" },
+          { id: 7, income: 6442.90, debt: 3405.12, hist: "Good", missed: 0, loan: 6736.26, age: 25, savings: 0.00, truth: 1, pred: 1, prob: "63.33%" },
+          { id: 8, income: 5599.14, debt: 1837.74, hist: "Average", missed: 3, loan: 3889.39, age: 60, savings: 1265.80, truth: 0, pred: 0, prob: "14.67%" },
+          { id: 9, income: 6168.08, debt: 3534.37, hist: "Poor", missed: 2, loan: 10328.60, age: 21, savings: 1707.18, truth: 0, pred: 0, prob: "5.00%" },
+          { id: 10, income: 4579.22, debt: 2968.26, hist: "Average", missed: 0, loan: 8751.89, age: 62, savings: 502.47, truth: 0, pred: 0, prob: "18.33%" }
+        ]
+      },
+      decision_tree: {
+        name: "Decision Tree Classifier",
+        accuracy: "79.50%",
+        precision: "0.8056",
+        recall: "0.8131",
+        f1_score: "0.8093",
+        roc_auc: "0.8275",
+        matrix: { tn: 72, fp: 21, fn: 20, tp: 87 },
+        roc_path: "M 0 150 Q 40 60 200 0",
+        auc_label: "AUC = 0.83",
+        predictions: [
+          { id: 1, income: 6778.96, debt: 2311.08, hist: "Good", missed: 1, loan: 5734.54, age: 45, savings: 2590.79, truth: 1, pred: 1, prob: "100.0%" },
+          { id: 2, income: 4224.03, debt: 1306.07, hist: "Excellent", missed: 0, loan: 5135.54, age: 65, savings: 4986.40, truth: 1, pred: 1, prob: "100.0%" },
+          { id: 3, income: 7625.86, debt: 1778.29, hist: "Good", missed: 0, loan: 8215.23, age: 24, savings: 5060.55, truth: 1, pred: 1, prob: "98.63%" },
+          { id: 4, income: 7987.07, debt: 3350.87, hist: "Average", missed: 5, loan: 7705.19, age: 58, savings: 3985.79, truth: 0, pred: 0, prob: "0.0%" },
+          { id: 5, income: 2493.03, debt: 2404.49, hist: "Poor", missed: 2, loan: 3066.58, age: 45, savings: 2586.46, truth: 0, pred: 0, prob: "0.0%" },
+          { id: 6, income: 3725.86, debt: 2910.31, hist: "Good", missed: 0, loan: 10143.50, age: 54, savings: 2341.93, truth: 0, pred: 0, prob: "0.0%" },
+          { id: 7, income: 6442.90, debt: 3405.12, hist: "Good", missed: 0, loan: 6736.26, age: 25, savings: 0.00, truth: 1, pred: 1, prob: "75.0%" },
+          { id: 8, income: 5599.14, debt: 1837.74, hist: "Average", missed: 3, loan: 3889.39, age: 60, savings: 1265.80, truth: 0, pred: 0, prob: "0.0%" },
+          { id: 9, income: 6168.08, debt: 3534.37, hist: "Poor", missed: 2, loan: 10328.60, age: 21, savings: 1707.18, truth: 0, pred: 0, prob: "0.0%" },
+          { id: 10, income: 4579.22, debt: 2968.26, hist: "Average", missed: 0, loan: 8751.89, age: 62, savings: 502.47, truth: 0, pred: 0, prob: "0.0%" }
+        ]
+      }
+    };
+
+    function selectModel(modelKey) {
+      // Manage active tabs
+      document.querySelectorAll('.model-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+      });
+
+      const activeBtnId = modelKey === 'logistic_regression' ? 'btn-lr' : (modelKey === 'random_forest' ? 'btn-rf' : 'btn-dt');
+      const activeBtn = document.getElementById(activeBtnId);
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.setAttribute('aria-selected', 'true');
+      }
+
+      const data = modelData[modelKey];
+      if (!data) return;
+
+      // Update metrics UI
+      document.getElementById('metric-accuracy').textContent = data.accuracy;
+      document.getElementById('metric-precision').textContent = data.precision;
+      document.getElementById('metric-recall').textContent = data.recall;
+      document.getElementById('metric-f1').textContent = data.f1_score;
+      document.getElementById('metric-auc').textContent = data.roc_auc;
+
+      // Update confusion matrix
+      document.querySelector('#cm-tn .cell-value').textContent = data.matrix.tn;
+      document.querySelector('#cm-fp .cell-value').textContent = data.matrix.fp;
+      document.querySelector('#cm-fn .cell-value').textContent = data.matrix.fn;
+      document.querySelector('#cm-tp .cell-value').textContent = data.matrix.tp;
+
+      // Update SVG ROC Curve
+      document.getElementById('roc-path').setAttribute('d', data.roc_path);
+      document.getElementById('auc-svg-label').textContent = data.auc_label;
+
+      // Update predictions table
+      const tbody = document.getElementById('predictions-tbody');
+      tbody.innerHTML = '';
+      
+      data.predictions.forEach(p => {
+        const tr = document.createElement('tr');
+        
+        const formatNumber = (num) => num.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        
+        const truthBadge = p.truth === 1 ? '<span class="badge success">Good</span>' : '<span class="badge danger">Bad</span>';
+        const predBadge = p.pred === 1 ? '<span class="badge success">Creditworthy</span>' : '<span class="badge danger">Not Creditworthy</span>';
+
+        tr.innerHTML = `
+          <td>${p.id}</td>
+          <td>${formatNumber(p.income)}</td>
+          <td>${formatNumber(p.debt)}</td>
+          <td>${p.hist}</td>
+          <td>${p.missed}</td>
+          <td>${formatNumber(p.loan)}</td>
+          <td>${p.age}</td>
+          <td>${formatNumber(p.savings)}</td>
+          <td>${truthBadge}</td>
+          <td>${predBadge}</td>
+          <td style="font-weight: 700; color: ${p.pred === 1 ? 'var(--success)' : 'var(--danger)'}">${p.prob}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Update footer
+      document.getElementById('footer-banner').innerHTML = `<div class="footer-dot"></div><span>Deploying Classifier: ${data.name}</span>`;
+    }
+
+    // Try to load metrics dynamically if hosted
+    async function loadDynamicMetrics() {
+      try {
+        const response = await fetch('artifacts/metrics.json');
+        if (!response.ok) return;
+        const metrics = await response.json();
+        
+        if (metrics.results) {
+          Object.keys(metrics.results).forEach(key => {
+            if (modelData[key]) {
+              const res = metrics.results[key];
+              modelData[key].accuracy = (res.accuracy * 100).toFixed(2) + "%";
+              modelData[key].precision = res.precision.toFixed(4);
+              modelData[key].recall = res.recall.toFixed(4);
+              modelData[key].f1_score = res.f1_score.toFixed(4);
+              modelData[key].roc_auc = res.roc_auc.toFixed(4);
+              modelData[key].auc_label = "AUC = " + res.roc_auc.toFixed(2);
+              
+              if (res.confusion_matrix) {
+                modelData[key].matrix = {
+                  tn: res.confusion_matrix[0][0],
+                  fp: res.confusion_matrix[0][1],
+                  fn: res.confusion_matrix[1][0],
+                  tp: res.confusion_matrix[1][1]
+                };
+              }
+            }
+          });
+          // Refresh selection
+          const activeBtn = document.querySelector('.model-btn.active');
+          if (activeBtn) {
+            const key = activeBtn.id === 'btn-lr' ? 'logistic_regression' : (activeBtn.id === 'btn-rf' ? 'random_forest' : 'decision_tree');
+            selectModel(key);
+          }
+        }
+      } catch (e) {
+        console.log("Using embedded static metrics fallback (CORS or direct file load).");
+      }
+    }
+
+    // Initial render
+    window.onload = () => {
+      selectModel('logistic_regression');
+      loadDynamicMetrics();
+    };
+  </script>
+</body>
+</html>

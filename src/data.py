@@ -28,6 +28,9 @@ def load_credit_dataset(random_state: int = 42) -> DatasetBundle:
 
     if LOCAL_DATASET.exists():
         frame = pd.read_csv(LOCAL_DATASET)
+        frame.columns = frame.columns.str.strip()
+        for col in frame.select_dtypes(include=["object"]).columns:
+            frame[col] = frame[col].astype(str).str.strip()
         return DatasetBundle(frame=frame, target_column="creditworthy", source="local_financial_credit_csv")
 
     frame = build_financial_credit_data(random_state=random_state)

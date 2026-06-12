@@ -1,110 +1,90 @@
-# CodeAlpha - Credit Scoring Model
+# Task 1: Credit Scoring Model
 
-This project predicts whether a customer is likely to be creditworthy using a machine learning classification pipeline built around the task-specific financial fields.
+This project implements a machine learning system to predict an individual's creditworthiness using past financial data. It trains and compares multiple classification models, performs feature engineering, and provides a web-based interactive visualization dashboard of the evaluation metrics.
 
-## What this project does
-
-- Uses a local financial dataset at `data/financial_credit.csv`
-- The dataset contains:
-  - income
-  - debt
-  - payment_history
-  - missed_payments
-  - loan_amount
-  - age
-  - employment_years
-  - savings
-- Adds a few simple engineered features
-- Trains and compares three models:
-  - Logistic Regression
-  - Decision Tree
-  - Random Forest
-- Evaluates the best model using:
-  - Accuracy
-  - Precision
-  - Recall
-  - F1-score
-  - ROC-AUC
-- Saves the trained pipeline for later predictions
-
-If the local CSV is missing, the project regenerates the same dataset so the code still runs.
-
-## Folder structure
+## Project Structure
 
 ```text
 codealpha_credit_scoring/
-  README.md
-  TASK1_REPORT.md
-  results.html
-  requirements.txt
+  README.md                 # Project overview and guide
+  TASK1_REPORT.md           # Detailed task evaluation report
+  requirements.txt          # Python dependencies
+  result.html               # Main visualization dashboard
+  results.html              # Duplicate path of the dashboard
   data/
-    financial_credit.csv
-  examples/
-    sample_application.json
+    financial_credit.csv    # Credit dataset (1000 records)
   src/
     __init__.py
-    data.py
-    train.py
-    predict.py
+    data.py                 # Dataset loading and feature engineering
+    train.py                # Model training, validation, and serialization
+    predict.py              # CLI tool for individual predictions
   artifacts/
+    credit_scoring_model.joblib # Saved pipeline of the selected model
+    metrics.json                # Evaluation metrics for all candidate models
 ```
 
-## Step-by-step setup
+## Objective
 
-### 1. Create and activate a virtual environment
+Predict whether an applicant is **creditworthy** (Good credit status = 1) or **not creditworthy** (Bad credit status = 0) based on historical financial attributes.
 
-```powershell
-cd codealpha_credit_scoring
-python -m venv .venv
-.venv\Scripts\activate
-```
+## Dataset & Features
 
-### 2. Install dependencies
+The dataset `data/financial_credit.csv` contains 1000 customer records with the following core features:
+- **income**: Customer monthly income
+- **debt**: Customer monthly debt obligations
+- **payment_history**: History classification (`poor`, `average`, `good`, `excellent`)
+- **missed_payments**: Total missed/delayed payments
+- **loan_amount**: Amount requested for the loan
+- **age**: Applicant's age
+- **employment_years**: Continuous years of employment
+- **savings**: Customer total savings amount
 
-```powershell
-pip install -r requirements.txt
-```
+### Feature Engineering
 
-### 3. Train the model
+The `src/data.py` script automatically derives highly predictive financial metrics:
+1. `debt_to_income_ratio`: Monthly debt divided by monthly income
+2. `loan_to_income_ratio`: Requested loan amount divided by monthly income
+3. `savings_to_debt_ratio`: Total savings divided by monthly debt
+4. `payment_consistency`: Formulated as `1 / (1 + missed_payments)`
+5. `payment_history_score`: Categorical mapping of payment history into scores `[0, 1, 2, 3]`
+6. `age_band`: Age categorized into bins (`18-25`, `26-35`, `36-50`, `50+`)
 
-```powershell
-python -m src.train
-```
+## Model Training & Evaluation
 
-This will:
+The training process (`src/train.py`) benchmarks three classification algorithms:
+1. **Logistic Regression** (with hyperparameter tuning and class weighting)
+2. **Decision Tree** (with cost-complexity controls)
+3. **Random Forest** (ensemble with 300 estimators)
 
-- load the local dataset if it exists
-- otherwise regenerate the same dataset
-- clean and engineer features
-- train three models
-- print evaluation metrics
-- save the best model to `artifacts/credit_scoring_model.joblib`
+The models are assessed using:
+- **Accuracy**
+- **Precision**
+- **Recall**
+- **F1-Score**
+- **ROC-AUC** (Receiver Operating Characteristic - Area Under Curve)
 
-### 4. Run a prediction
+## Setup & How to Run
 
-```powershell
-python -m src.predict --input examples/sample_application.json
-```
+1. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-### 5. Optional: create your own input file
+2. **Train Models**:
+   Trains Logistic Regression, Decision Tree, and Random Forest. Selects the best performing model (by ROC-AUC) and saves it under `artifacts/`.
+   ```bash
+   python -m src.train
+   ```
 
-Make a JSON file with values similar to the sample file and pass it to the prediction script.
+3. **Perform Individual Prediction**:
+   Run a prediction for a single application payload (JSON format):
+   ```bash
+   python -m src.predict --input examples/sample_application.json
+   ```
 
-### 6. View the dashboard
-
-Open `results.html` in Chrome to see the task output, dataset summary, model comparison, and sample prediction in a dashboard view.
-
-## Suggested GitHub submission name
-
-```text
-CodeAlpha_CreditScoring
-```
-
-## What to say in your video
-
-1. Problem statement: predict creditworthiness
-2. Dataset used: local financial credit dataset with income, debt, and payment history
-3. Feature engineering: ratios, payment history score, and age bands
-4. Models used: Logistic Regression, Decision Tree, and Random Forest
-5. Metrics: Accuracy, Precision, Recall, F1, ROC-AUC
-6. Final output: dashboard plus saved model and example prediction
+4. **View Web Dashboard**:
+   Start a simple web server inside the project root:
+   ```bash
+   python -m http.server 8001
+   ```
+   Open your browser and navigate to: [http://127.0.0.1:8001/result.html](http://127.0.0.1:8001/result.html)

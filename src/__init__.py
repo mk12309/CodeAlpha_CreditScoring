@@ -1,2 +1,1 @@
-"""CodeAlpha credit scoring package."""
-
+"""CodeAlpha handwritten character recognition package."""
